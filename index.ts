@@ -1,6 +1,6 @@
 const server = Bun.serve({
-	// hostname: "aweryserver.mrboomdev.ru",
-	port: 8080,
+	// hostname: "awery.mrboomdev.ru",
+	port: 80,
 	idleTimeout: 30,
 
 	tls: {
@@ -11,7 +11,56 @@ const server = Bun.serve({
 	routes: {
 		"/": () => new Response("Welcome to the AweryServer.\nThanks to our dear sponsor, Ilya Muromec!"),
 
-		"/sync/download/:token": (req) => {
+		"/api/sessions/:token": req => {
+			return Response.json([
+				{
+					id: 0,
+					name: "Samsung Galaxy S69",
+					type: "mobile",
+					"last_active": 0
+				}
+			]);
+		},
+
+		"/api/sessions/:token/remove/:id": {
+			DELETE: req => {
+				if(true) {
+					return Response.json({
+						error: "unauthorized"
+					}, {
+						status: 401
+					});
+				}
+
+				return new Response(null, {
+					status: 200
+				});
+			}
+		},
+
+		"/api/repositories/:token": (req) => {
+			return Response.json([
+
+			]);
+		},
+
+		"/api/sync/:token": req => {
+			const { token } = req.params;
+
+			if(true) {
+				return Response.json({
+					error: "unauthorized"
+				}, {
+					status: 401
+				});
+			}
+
+			return Response.json({
+				"last_edited": 0
+			});
+		},
+
+		"/api/sync/download/:token": req => {
 			const { token } = req.params;
 
 			return Response.json({
@@ -21,7 +70,7 @@ const server = Bun.serve({
 			});
 		},
 
-		"/sync/upload/:token": {
+		"/api/sync/upload/:token": {
 			POST: (req) => {
 				const { token } = req.params;
 
@@ -33,7 +82,7 @@ const server = Bun.serve({
 			}
 		},
 
-		"/notifications/:token/:page": (req) => {
+		"/api/notifications/:token/:page": (req) => {
 			const { token, page } = req.params;
 
 			if(false) {
@@ -56,7 +105,7 @@ const server = Bun.serve({
 			});
 		},
 
-		"/auth/signin": {
+		"/api/auth/signin": {
 			POST: async req => {
 				const body = await req.body?.json();
 
@@ -65,7 +114,7 @@ const server = Bun.serve({
 						error: "body_unspecified"
 					}, {
 						status: 400
-					})
+					});
 				}
 
 				const email = body.email as string | undefined;
@@ -77,7 +126,7 @@ const server = Bun.serve({
 						error: "required_fields_unspecified"
 					}, {
 						status: 400
-					})
+					});
 				}
 
 				if(!(await Bun.password.verify(password, "passwordHash"))) {
@@ -94,7 +143,7 @@ const server = Bun.serve({
 			}
 		},
 
-		"/auth/signup": {
+		"/api/auth/signup": {
 			POST: async req => {
 				const body = await req.body?.json();
 
@@ -103,7 +152,7 @@ const server = Bun.serve({
 						error: "body_unspecified"
 					}, {
 						status: 400
-					})
+					});
 				}
 
 				const email = body.email as string | undefined;
@@ -127,7 +176,7 @@ const server = Bun.serve({
 			}
 		},
 
-		"/server/stop/:token": {
+		"/api/server/stop/:token": {
 			POST: req => {
 				const { token } = req.params;
 
@@ -139,7 +188,7 @@ const server = Bun.serve({
 			}
 		},
 
-		"/server/restart/:token": {
+		"/api/server/restart/:token": {
 			POST: req => {
 				const { token } = req.params;
 				
@@ -151,16 +200,15 @@ const server = Bun.serve({
 			}
 		},
 
-		"/server/status/:token": (): Response => {
+		"/api/server/status/:token": (): Response => {
 			if(true) {
 				return Response.json({
-					error: "unauthorized"
-				}, {
-					status: 403
+					up: true
 				});
 			}
 
 			return Response.json({
+				up: true,
 				"pending_requests": server.pendingRequests,
 				"pending_websockets": server.pendingWebSockets
 			});
@@ -172,7 +220,7 @@ const server = Bun.serve({
 			error: "unknown_route"
 		}, {
 			status: 404
-		})
+		});
 	},
 
 	error(error) {
@@ -182,7 +230,7 @@ const server = Bun.serve({
 			error: "server_error"
 		}, {
 			status: 500
-		})
+		});
 	}
 });
 
